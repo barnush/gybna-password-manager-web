@@ -5,18 +5,12 @@ namespace Database\Factories;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
-
     /**
      * Define the model's default state.
      *
@@ -27,19 +21,13 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'auth_hash' => Hash::make(base64_encode(random_bytes(32))),
+            'kdf_salt' => base64_encode(random_bytes(16)),
+            'kdf_iterations' => 3,
+            'kdf_memory' => 65536,
+            'kdf_parallelism' => 4,
+            'protected_vault_key' => base64_encode(random_bytes(48)),
+            'protected_vault_key_iv' => base64_encode(random_bytes(12)),
         ];
-    }
-
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
     }
 }
