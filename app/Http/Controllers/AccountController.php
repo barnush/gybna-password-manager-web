@@ -11,6 +11,11 @@ use Illuminate\Support\Facades\Hash;
 
 class AccountController extends Controller
 {
+    public function show(Request $request): UserResource
+    {
+        return new UserResource($request->user());
+    }
+
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
