@@ -7,11 +7,13 @@ defineProps({
 </script>
 
 <template>
-    <main class="flex min-h-screen flex-col items-center justify-center gap-8 px-4 py-12">
-        <AppLogo />
-        <section class="w-full max-w-md rounded-xl border border-mist/10 bg-mist/5 p-6 sm:p-8">
-            <h1 class="mb-6 text-2xl font-bold text-mist">{{ title }}</h1>
+    <main class="mx-auto max-w-sm px-4 py-10">
+        <div class="mb-6 text-center">
+            <AppLogo />
+        </div>
+        <div class="rounded-xl border border-mist/20 p-5">
+            <h1 class="mb-4 text-center text-xl font-bold">{{ title }}</h1>
             <slot />
-        </section>
+        </div>
     </main>
 </template>
