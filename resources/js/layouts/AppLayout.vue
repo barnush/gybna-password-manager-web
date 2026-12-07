@@ -1,9 +1,37 @@
 <script setup>
+import axios from 'axios';
+import { ref } from 'vue';
 import AppButton from '../components/AppButton.vue';
 import AppLogo from '../components/AppLogo.vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import { useAuth } from '../composables/useAuth.js';
+import { useVault } from '../composables/useVault.js';
 
 const route = useRoute();
+const router = useRouter();
+const { clearSession } = useAuth();
+const { lockVault } = useVault();
+
+const isLoggingOut = ref(false);
+
+function lock() {
+    lockVault();
+    router.push('/unlock');
+}
+
+async function logOut() {
+    isLoggingOut.value = true;
+
+    try {
+        await axios.delete('/tokens/current');
+    } catch {
+    } finally {
+        lockVault();
+        clearSession();
+        isLoggingOut.value = false;
+        router.push('/login');
+    }
+}
 
 const navigationLinks = [
     { label: 'Vault', path: '/vault' },
@@ -30,8 +58,8 @@ const navigationLinks = [
                     </RouterLink>
                 </nav>
                 <div class="flex items-center gap-2">
-                    <AppButton variant="ghost">Lock</AppButton>
-                    <AppButton variant="ghost">Log out</AppButton>
+                    <AppButton variant="ghost" @click="lock">Lock</AppButton>
+                    <AppButton variant="ghost" :loading="isLoggingOut" @click="logOut">Log out</AppButton>
                 </div>
             </div>
         </header>

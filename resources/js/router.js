@@ -1,15 +1,36 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { useAuth } from './composables/useAuth.js';
+import { useVault } from './composables/useVault.js';
 import HomePage from './pages/HomePage.vue';
 import LoginPage from './pages/LoginPage.vue';
 import RegisterPage from './pages/RegisterPage.vue';
+import UnlockPage from './pages/UnlockPage.vue';
+import VaultPage from './pages/VaultPage.vue';
 
 const routes = [
     { path: '/', component: HomePage },
     { path: '/register', component: RegisterPage },
     { path: '/login', component: LoginPage },
+    { path: '/unlock', component: UnlockPage, meta: { requiresLogin: true } },
+    { path: '/vault', component: VaultPage, meta: { requiresLogin: true, requiresUnlockedVault: true } },
 ];
 
-export default createRouter({
+const router = createRouter({
     history: createWebHistory(),
     routes,
 });
+
+router.beforeEach((to) => {
+    const { isLoggedIn } = useAuth();
+    const { isUnlocked } = useVault();
+
+    if (to.meta.requiresLogin && !isLoggedIn.value) {
+        return '/login';
+    }
+
+    if (to.meta.requiresUnlockedVault && !isUnlocked.value) {
+        return '/unlock';
+    }
+});
+
+export default router;
