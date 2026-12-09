@@ -1,8 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuth } from './composables/useAuth.js';
 import { useVault } from './composables/useVault.js';
+import EditEntryPage from './pages/EditEntryPage.vue';
 import HomePage from './pages/HomePage.vue';
 import LoginPage from './pages/LoginPage.vue';
+import NewEntryPage from './pages/NewEntryPage.vue';
 import RegisterPage from './pages/RegisterPage.vue';
 import UnlockPage from './pages/UnlockPage.vue';
 import VaultPage from './pages/VaultPage.vue';
@@ -13,6 +15,8 @@ const routes = [
     { path: '/login', component: LoginPage },
     { path: '/unlock', component: UnlockPage, meta: { requiresLogin: true } },
     { path: '/vault', component: VaultPage, meta: { requiresLogin: true, requiresUnlockedVault: true } },
+    { path: '/vault/new', component: NewEntryPage, meta: { requiresLogin: true, requiresUnlockedVault: true } },
+    { path: '/vault/:id/edit', component: EditEntryPage, meta: { requiresLogin: true, requiresUnlockedVault: true } },
 ];
 
 const router = createRouter({

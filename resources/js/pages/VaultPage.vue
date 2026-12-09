@@ -52,7 +52,10 @@ onMounted(loadEntries);
 
 <template>
     <AppLayout>
-        <h1 class="mb-4 text-xl font-bold">Vault</h1>
+        <div class="mb-4 flex items-center justify-between gap-4">
+            <h1 class="text-xl font-bold">Vault</h1>
+            <RouterLink to="/vault/new" class="text-mint underline">+ Add entry</RouterLink>
+        </div>
 
         <div class="mb-6 max-w-sm">
             <AppInput v-model="searchText" label="Search" type="search" placeholder="Title, username or url" />
