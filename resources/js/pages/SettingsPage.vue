@@ -1,6 +1,7 @@
 <script setup>
 import axios from 'axios';
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import AppButton from '../components/AppButton.vue';
 import AppInput from '../components/AppInput.vue';
 import AppLayout from '../layouts/AppLayout.vue';
@@ -12,8 +13,9 @@ import { protectVaultKey } from '../crypto/encryption.js';
 
 const minimumPasswordLength = 12;
 
-const { user, fetchUser } = useAuth();
-const { vaultKey } = useVault();
+const router = useRouter();
+const { user, fetchUser, clearSession } = useAuth();
+const { vaultKey, lockVault } = useVault();
 
 const currentPassword = ref('');
 const newPassword = ref('');
@@ -22,6 +24,11 @@ const errors = ref({});
 const generalError = ref('');
 const successMessage = ref('');
 const isSubmitting = ref(false);
+
+const deletePassword = ref('');
+const deletePasswordError = ref('');
+const deleteGeneralError = ref('');
+const isDeleting = ref(false);
 
 function validateForm() {
     const foundErrors = {};
@@ -83,6 +90,40 @@ async function changeMasterPassword() {
         isSubmitting.value = false;
     }
 }
+
+async function deleteAccount() {
+    deletePasswordError.value = '';
+    deleteGeneralError.value = '';
+
+    if (!window.confirm("Do you really want to delete your account and all your saved passwords? This can't be undone.")) {
+        return;
+    }
+
+    isDeleting.value = true;
+
+    try {
+        const account = user.value ?? (await fetchUser());
+        const { authHash } = await deriveKeys(deletePassword.value, account.kdfSalt, {
+            iterations: account.kdfIterations,
+            memory: account.kdfMemory,
+            parallelism: account.kdfParallelism,
+        });
+
+        await axios.delete('/account', { data: { authHash: toBase64(authHash) } });
+
+        lockVault();
+        clearSession();
+        router.push('/login');
+    } catch (error) {
+        if (error.response?.status === 401) {
+            deletePasswordError.value = error.response.data.message;
+        } else {
+            deleteGeneralError.value = 'Something went wrong. Please try again.';
+        }
+    } finally {
+        isDeleting.value = false;
+    }
+}
 </script>
 
 <template>
@@ -126,6 +167,29 @@ async function changeMasterPassword() {
                 <p v-if="successMessage" class="text-sm text-mint">{{ successMessage }}</p>
 
                 <AppButton type="submit" :loading="isSubmitting">Change master password</AppButton>
+            </form>
+        </section>
+
+        <section class="mt-6 max-w-md rounded-xl border border-mist/10 p-6">
+            <h2 class="mb-4 text-lg font-bold">Delete account</h2>
+
+            <form class="flex flex-col gap-4" @submit.prevent="deleteAccount">
+                <p class="text-sm text-mist/70">
+                    <b class="text-mist">Note:</b> this deletes your account and all your saved passwords. It can't be undone.
+                </p>
+
+                <AppInput
+                    v-model="deletePassword"
+                    label="Master password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                    :error="deletePasswordError"
+                />
+
+                <p v-if="deleteGeneralError" class="text-sm text-red-400">{{ deleteGeneralError }}</p>
+
+                <AppButton type="submit" variant="danger" :loading="isDeleting">Delete account</AppButton>
             </form>
         </section>
     </AppLayout>

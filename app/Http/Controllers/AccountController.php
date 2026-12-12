@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
 
 class AccountController extends Controller
@@ -50,5 +51,26 @@ class AccountController extends Controller
             'token' => $token->plainTextToken,
             'user' => new UserResource($user),
         ], 201);
+    }
+
+    public function destroy(Request $request): Response|JsonResponse
+    {
+        $validated = $request->validate([
+            'authHash' => ['required', 'string', 'max:255'],
+        ]);
+
+        $user = $request->user();
+
+        if (! Hash::check($validated['authHash'], $user->auth_hash)) {
+            ActivityLog::record($request, 'account_delete_failed');
+
+            return response()->json(['message' => 'The master password is wrong.'], 401);
+        }
+
+        ActivityLog::record($request, 'account_deleted');
+
+        $user->delete();
+
+        return response()->noContent();
     }
 }
