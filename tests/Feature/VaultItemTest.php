@@ -13,7 +13,7 @@ class VaultItemTest extends TestCase
 
     private function tokenFor(User $user): string
     {
-        return $user->createDeviceToken('127.0.0.1', 'web', 'test')->plainTextToken;
+        return $user->createToken('web')->plainTextToken;
     }
 
     private function createVaultItemFor(User $user): VaultItem

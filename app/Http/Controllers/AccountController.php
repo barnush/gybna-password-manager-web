@@ -45,7 +45,7 @@ class AccountController extends Controller
 
         ActivityLog::record($request, 'register', $user);
 
-        $token = $user->createDeviceToken($request->ip() ?? '', 'web', $request->userAgent() ?? '');
+        $token = $user->createToken('web');
 
         return response()->json([
             'token' => $token->plainTextToken,

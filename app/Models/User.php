@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Laravel\Sanctum\NewAccessToken;
 
 #[Fillable([
     'name',
@@ -40,22 +39,6 @@ class User extends Authenticatable
     public function vaultItems(): HasMany
     {
         return $this->hasMany(VaultItem::class);
-    }
-
-    public function createDeviceToken(string $ipAddress, string $deviceType, string $userAgent): NewAccessToken
-    {
-        $plainTextToken = $this->generateTokenString();
-
-        $token = $this->tokens()->forceCreate([
-            'name' => $deviceType,
-            'token' => hash('sha256', $plainTextToken),
-            'abilities' => ['*'],
-            'ip_address' => $ipAddress,
-            'device_type' => $deviceType,
-            'user_agent' => $userAgent,
-        ]);
-
-        return new NewAccessToken($token, $token->getKey().'|'.$plainTextToken);
     }
 
     /**

@@ -25,7 +25,7 @@ class MasterPasswordTest extends TestCase
         $this->user = User::factory()->create([
             'auth_hash' => Hash::make($this->authHash),
         ]);
-        $this->token = $this->user->createDeviceToken('127.0.0.1', 'web', 'test')->plainTextToken;
+        $this->token = $this->user->createToken('web')->plainTextToken;
     }
 
     private function changeRequest(string $currentAuthHash): array
@@ -66,7 +66,7 @@ class MasterPasswordTest extends TestCase
 
     public function testOtherTokensAreRevoked(): void
     {
-        $otherToken = $this->user->createDeviceToken('127.0.0.1', 'web', 'other device')->plainTextToken;
+        $otherToken = $this->user->createToken('web')->plainTextToken;
 
         $this->withToken($this->token)
             ->putJson('/api/account/master-password', $this->changeRequest($this->authHash))

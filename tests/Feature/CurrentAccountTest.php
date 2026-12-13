@@ -13,7 +13,7 @@ class CurrentAccountTest extends TestCase
     public function testShowReturnsLoggedInUser(): void
     {
         $user = User::factory()->create(['email' => 'me@example.com']);
-        $token = $user->createDeviceToken('127.0.0.1', 'web', 'test')->plainTextToken;
+        $token = $user->createToken('web')->plainTextToken;
 
         $response = $this->withToken($token)->getJson('/api/account');
 
@@ -30,8 +30,8 @@ class CurrentAccountTest extends TestCase
     public function testLogoutDeletesOnlyTheCurrentToken(): void
     {
         $user = User::factory()->create();
-        $currentToken = $user->createDeviceToken('127.0.0.1', 'web', 'test')->plainTextToken;
-        $user->createDeviceToken('127.0.0.1', 'web', 'other device');
+        $currentToken = $user->createToken('web')->plainTextToken;
+        $user->createToken('web');
 
         $this->withToken($currentToken)->deleteJson('/api/tokens/current')
             ->assertStatus(204)

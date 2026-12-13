@@ -57,7 +57,7 @@ class TokenController extends Controller
 
         ActivityLog::record($request, 'login', $user);
 
-        $token = $user->createDeviceToken($request->ip() ?? '', 'web', $request->userAgent() ?? '');
+        $token = $user->createToken('web');
 
         return response()->json([
             'token' => $token->plainTextToken,

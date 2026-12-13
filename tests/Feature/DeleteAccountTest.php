@@ -23,7 +23,7 @@ class DeleteAccountTest extends TestCase
 
         $this->authHash = base64_encode(random_bytes(32));
         $this->user = $this->createUserWithVaultItem();
-        $this->token = $this->user->createDeviceToken('127.0.0.1', 'web', 'test')->plainTextToken;
+        $this->token = $this->user->createToken('web')->plainTextToken;
     }
 
     private function createUserWithVaultItem(): User
@@ -36,7 +36,7 @@ class DeleteAccountTest extends TestCase
 
     public function testCorrectAuthHashDeletesTheAccountWithItemsAndTokens(): void
     {
-        $this->user->createDeviceToken('127.0.0.1', 'web', 'other device');
+        $this->user->createToken('web');
 
         $this->withToken($this->token)
             ->deleteJson('/api/account', ['authHash' => $this->authHash])
@@ -56,7 +56,7 @@ class DeleteAccountTest extends TestCase
     public function testOtherUsersAreNotDeleted(): void
     {
         $otherUser = $this->createUserWithVaultItem();
-        $otherUser->createDeviceToken('127.0.0.1', 'web', 'test');
+        $otherUser->createToken('web');
 
         $this->withToken($this->token)
             ->deleteJson('/api/account', ['authHash' => $this->authHash])
