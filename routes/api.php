@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\CurrentTokenController;
 use App\Http\Controllers\KdfSettingsController;
 use App\Http\Controllers\MasterPasswordController;
@@ -19,4 +20,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/tokens/current', [CurrentTokenController::class, 'destroy']);
     Route::apiResource('vault-items', VaultItemController::class)
         ->parameters(['vault-items' => 'vaultItem']);
+    Route::get('/activity-logs', [ActivityLogController::class, 'index']);
 });
