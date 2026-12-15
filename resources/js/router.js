@@ -5,6 +5,7 @@ import EditEntryPage from './pages/EditEntryPage.vue';
 import HomePage from './pages/HomePage.vue';
 import LoginPage from './pages/LoginPage.vue';
 import NewEntryPage from './pages/NewEntryPage.vue';
+import NotFoundPage from './pages/NotFoundPage.vue';
 import RegisterPage from './pages/RegisterPage.vue';
 import SettingsPage from './pages/SettingsPage.vue';
 import UnlockPage from './pages/UnlockPage.vue';
@@ -19,6 +20,7 @@ const routes = [
     { path: '/vault/new', component: NewEntryPage, meta: { requiresLogin: true, requiresUnlockedVault: true } },
     { path: '/vault/:id/edit', component: EditEntryPage, meta: { requiresLogin: true, requiresUnlockedVault: true } },
     { path: '/settings', component: SettingsPage, meta: { requiresLogin: true, requiresUnlockedVault: true } },
+    { path: '/:pathMatch(.*)*', component: NotFoundPage },
 ];
 
 const router = createRouter({
